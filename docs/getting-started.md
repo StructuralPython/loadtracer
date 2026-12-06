@@ -65,7 +65,8 @@ lt.execute_analyses(artifacts_dir="artifacts")
 ```
 
 `execute_analyses` analyses every member and stores the results on `lt`. With
-`artifacts_dir`, it also writes `models.json` (every analysis model) and
+`artifacts_dir`, it also writes `models.json` (every member's model, with each
+beam as a beamz9000 beam that labels the source of each load) and
 `reaction_forces.json` (every reaction).
 
 ## Reading the results

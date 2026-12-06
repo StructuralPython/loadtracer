@@ -6,7 +6,7 @@ results are stored on the `LoadTracer`, keyed by member tag.
 | Attribute | Contents |
 |---|---|
 | `lt.reactions[tag]` | The forces on each support (see below) |
-| `lt.models[tag]` | The serialized analysis model of each member |
+| `lt.models[tag]` | The serialized analysis model of each member (a frame model for a beam) |
 | `lt.expanded_pm[tag]` | The papermodel of each member with every load expanded into load case components (`"expanded"`) |
 | `lt.issues[tag]` | Input that was corrected so that the rundown could continue |
 | `lt.errors[tag]` | Members that could not be analysed (with `on_error="collect"`) |
@@ -45,14 +45,44 @@ contributes no load to the members below it.
 
 With `execute_analyses(artifacts_dir=...)`, loadtracer writes:
 
-- `models.json`: `lt.models`, every analysis model
+- `models.json`: {meth}`~loadtracer.load_tracer.LoadTracer.export_models`,
+  every member's model
 - `reaction_forces.json`: `lt.reactions`
 
-The frame models are written with
-[pynite-tools](https://pypi.org/project/pynite-tools/), so they can be loaded
-back into PyniteFEA models, or with
-[pycba-tools](https://pypi.org/project/pycba-tools/) when
-`frame_backend="pycba"` (see {doc}`options`).
+In `models.json`, each horizontal member is a
+[beamz9000](https://beamz9000.structuralpython.com) beam built from its
+expanded papermodel (`lt.expanded_pm`), like
+{meth}`~loadtracer.load_tracer.LoadTracer.to_beamz` gives, in loadtracer's
+units. Each load is labelled with where it comes from and its magnitude: the
+member above that transfers it, or its occupancy:
+
+```text
+"FB0.1": {
+  "spans": [3.407, 21.615],
+  "supports": ["free", "pin", "roller"],
+  "loads": [
+    {"dist": {"x1": 0.243, "x2": 25.022, "case": "D", "w": 14.0588, "label": "J0.0: 14.059"}},
+    {"dist": {"x1": 0.11, "x2": 23.158, "case": "D", "w": 14.5513, "label": "J0.1: 14.551"}},
+    ...
+  ]
+}
+```
+
+so a beam can be drawn (with its source on every load) or analysed again
+straight from the file:
+
+```python
+import json
+import beamz9000 as bz
+
+models = json.load(open("artifacts/models.json"))
+bz.draw(models["FB0.1"] | {"results": ["forces", "reactions"]}, "FB0.1.svg")
+```
+
+Columns and walls are written as their analysis models (`lt.models`). The
+frame models of the horizontal members (PyniteFEA, or pycba with
+`frame_backend="pycba"`) stay in `lt.models`; serialize them with
+pynite-tools or pycba-tools if you need them.
 
 ## Beam diagrams with beamz9000
 

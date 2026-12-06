@@ -221,6 +221,7 @@ def conform_loads_to_member(pm: dict, tol: float = 1e-3) -> list[str]:
                 end_point_loads.append(
                     {
                         "transfer_source": dist_load.get("transfer_source", ""),
+                        "occupancy": dist_load.get("occupancy", ""),
                         "location": point_component["location"],
                         "direction": dist_load.get("direction", "gravity"),
                         "from_clipped_distributed_load": True,

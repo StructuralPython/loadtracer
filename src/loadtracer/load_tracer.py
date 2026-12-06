@@ -234,7 +234,7 @@ class LoadTracer(BaseModel, arbitrary_types_allowed=True):
         if artifacts_dir:
             artifacts_path = pathlib.Path(artifacts_dir)
             artifacts_path.mkdir(parents=True, exist_ok=True)
-            jsonchain.dump_json(self.models, artifacts_path / "models.json")
+            jsonchain.dump_json(self.export_models(), artifacts_path / "models.json")
             jsonchain.dump_json(self.reactions, artifacts_path / "reaction_forces.json")
 
     def _analyse_member(
@@ -307,12 +307,39 @@ class LoadTracer(BaseModel, arbitrary_types_allowed=True):
         self.models[tag] = member_model.dump_model()
         self.reactions[tag] = member_model.get_reactions()
 
+    def export_models(self) -> dict:
+        """
+        Returns every analysed member's model, keyed by tag, as written to
+        models.json:
+
+        - a horizontal member: its beamz9000 beam (see to_beamz), built from
+          its expanded papermodel, with each load labelled with its source and
+          magnitude, e.g. "J0.1: 14.55" (source_labels=True);
+        - a column or wall: its analysis model, as in .models.
+
+        The beams are plain numbers in loadtracer's units. Draw or analyse one
+        with beamz9000: bz.draw(models["FB0.1"] | {"results": ["forces"]}, path).
+        """
+        from .beamz import member_to_beamz
+
+        if self.models is None:
+            raise LoadTracerError("Run execute_analyses() before exporting models.")
+        exported = {}
+        for tag, model in self.models.items():
+            pm = self.expanded_pm[tag]
+            if pm["element_attributes"]["orientation"] == "horizontal":
+                exported[tag] = member_to_beamz(pm, source_labels=True)
+            else:
+                exported[tag] = model
+        return exported
+
     def to_beamz(
         self,
         tag: str,
         precision: int = 3,
         length_unit: Optional[str] = None,
         force_unit: Optional[str] = None,
+        source_labels: bool = False,
         **beam_options,
     ) -> dict:
         """
@@ -324,7 +351,9 @@ class LoadTracer(BaseModel, arbitrary_types_allowed=True):
         in beamz9000 gives the reactions loadtracer found.
 
         Run execute_analyses first. See loadtracer.beamz.member_to_beamz for
-        'precision', 'length_unit', 'force_unit' and 'beam_options'.
+        'precision', 'length_unit', 'force_unit', 'source_labels' (label each
+        load with the member or occupancy it comes from, e.g. "J0.1: 14.55")
+        and 'beam_options'.
 
         To draw it with beamz9000 (0.8 or later):
 
@@ -346,6 +375,7 @@ class LoadTracer(BaseModel, arbitrary_types_allowed=True):
             precision=precision,
             length_unit=length_unit,
             force_unit=force_unit,
+            source_labels=source_labels,
             **beam_options,
         )
 

@@ -23,6 +23,7 @@ def member_to_beamz(
     precision: int = 3,
     length_unit: Optional[str] = None,
     force_unit: Optional[str] = None,
+    source_labels: bool = False,
     **beam_options,
 ) -> dict:
     """
@@ -48,6 +49,14 @@ def member_to_beamz(
         and "kip", or "m" and "kN"), for a scheme with a forallpeople
         `_environment`. Give both or neither. Without them, the values are
         plain numbers in loadtracer's units.
+    'source_labels': Label each load with where it comes from and its
+        magnitude, e.g. "J0.1: 14.55" for a load from joist array J0.1, or
+        "residential: 0.634" for an occupancy load. The source is the
+        papermodels load's 'transfer_source' (the member above), else its
+        'occupancy'; a load with neither keeps beamz9000's own label. A
+        varying load reads "J0.1: 1.2 to 3.4". beamz9000 draws the label in
+        place of the magnitude, and labelled loads are never drawn as one
+        band.
     'beam_options': Any other keys of the beamz9000 beam, added as given,
         e.g. e=..., i=..., results=["forces", "reactions"], load_combos=[...].
     """
@@ -69,6 +78,21 @@ def member_to_beamz(
             return f"{float(f'{value:.4g}') + 0.0:g} {unit}"
         return float(f"{value:.6g}") + 0.0
 
+    def text(value, unit: Optional[str]) -> str:
+        # The magnitude as beamz9000 labels it: its size (the arrow shows the
+        # direction), 3 decimals for a plain number, as written with units.
+        if unit:
+            return mag(abs(value), unit)
+        return f"{round(abs(value), 3) + 0.0:g}"
+
+    def labelled(load: dict, source: Optional[str], *values) -> dict:
+        if source_labels and source:
+            unit = load.pop("_unit")
+            shown = " to ".join(dict.fromkeys(text(v, unit) for v in values))
+            load["label"] = f"{source}: {shown}"
+        load.pop("_unit", None)
+        return load
+
     point_unit = force_unit
     line_unit = f"{force_unit}/{length_unit}" if force_unit else None
     moment_unit = f"{force_unit}*{length_unit}" if force_unit else None
@@ -86,6 +110,7 @@ def member_to_beamz(
     # top to bottom: a component's vertical force and moment are reversed,
     # its horizontal force is not.
     for dist_load in pm["loads"]["distributed_loads"]:
+        source = load_source(dist_load)
         for c in dist_load.get("expanded", []):
             w1, w2 = c["start_magnitude"], c["end_magnitude"]
             if w1 == 0 and w2 == 0:
@@ -98,22 +123,27 @@ def member_to_beamz(
                 load["w"] = mag(w1, line_unit)
             else:
                 load["mag1"], load["mag2"] = mag(w1, line_unit), mag(w2, line_unit)
-            loads.append({"dist": load})
+            load["_unit"] = line_unit
+            loads.append({"dist": labelled(load, source, w1, w2)})
     for point_load in pm["loads"]["point_loads"]:
+        source = load_source(point_load)
         for c in point_load.get("expanded", []):
             p, direction = c["magnitude"], c["dir"].upper()
             if p == 0:
                 continue
             x = at(c["location"])
             if direction == "FY":
-                loads.append({"point": {"p": mag(p, point_unit), "x": x, "case": c["case"]}})
+                load = {"p": mag(p, point_unit), "x": x, "case": c["case"], "_unit": point_unit}
+                loads.append({"point": labelled(load, source, p)})
             elif direction == "FX":
                 # Rightward (+X) when p > 0.
                 angle = 90 if p > 0 else -90
-                loads.append({"point": {"p": mag(abs(p), point_unit), "x": x, "angle": angle,
-                                        "case": c["case"]}})
+                load = {"p": mag(abs(p), point_unit), "x": x, "angle": angle,
+                        "case": c["case"], "_unit": point_unit}
+                loads.append({"point": labelled(load, source, p)})
             elif direction == "MZ":
-                loads.append({"moment": {"m": mag(-p, moment_unit), "x": x, "case": c["case"]}})
+                load = {"m": mag(-p, moment_unit), "x": x, "case": c["case"], "_unit": moment_unit}
+                loads.append({"moment": labelled(load, source, p)})
             else:
                 skipped.append(f"{c['dir']} point ({c['case']})")
     if skipped:
@@ -130,3 +160,11 @@ def member_to_beamz(
         "loads": loads,
     }
     return beam | beam_options
+
+
+def load_source(load: dict) -> Optional[str]:
+    """
+    Where a papermodels load comes from: the tag of the member above that
+    transfers it ('transfer_source'), else its occupancy, else None.
+    """
+    return load.get("transfer_source") or load.get("occupancy") or None
