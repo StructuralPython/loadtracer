@@ -68,6 +68,27 @@ wheels = [
 ]
 
 [[package]]
+name = "beamz9000"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "forallpeople" },
+    { name = "matplotlib" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "shapely" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a2/86/401cdcfe2288551665877e041014d5f505687a476e4a2e7152229352c101/beamz9000-0.8.0.tar.gz", hash = "sha256:8034dadd7c2c047864a7b7275299971d7df706437dcd7e5a6cf3f2dde21ff4bf", size = 80688, upload-time = "2026-12-06T00:06:25.088Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ca/ca/555efeea11d6eacc6fe1d15b94317e27d3a4188e2c76b006f94c37654f2b/beamz9000-0.8.0-py3-none-any.whl", hash = "sha256:ad1d784bc945c9a684b839f660580f9500f2bea93a27e39e16dcbf20d361ba86", size = 88216, upload-time = "2026-12-06T00:06:23.757Z" },
+]
+
+[package.optional-dependencies]
+pycba = [
+    { name = "pycba-tools" },
+]
+
+[[package]]
 name = "beautifulsoup4"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
@@ -638,6 +659,15 @@ wheels = [
 ]
 
 [[package]]
+name = "forallpeople"
+version = "4.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/1f/c01fcfd31216455220de7c2df486058d0b8047e54e0f68e3601f632b8ea5/forallpeople-4.0.0.tar.gz", hash = "sha256:8cbe51ddfef9be92109d80c3ccd223434cf43bf39fe22e653ecfce2a9e78f8b3", size = 69115, upload-time = "2026-11-18T06:47:23.769Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ff/e7/5c8a992f45f4c70b5ca507159b43203c2ab4d3bbababfb79a4b760fca604/forallpeople-4.0.0-py2.py3-none-any.whl", hash = "sha256:d591e34e0773978150134f39787ad61ba05d7e6013f13f87ce123831a2aebfc6", size = 76031, upload-time = "2026-11-18T06:47:22.724Z" },
+]
+
+[[package]]
 name = "idna"
 version = "3.20"
 source = { registry = "https://pypi.org/simple" }
@@ -1014,6 +1044,7 @@ pycba = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "beamz9000", extra = ["pycba"] },
     { name = "black" },
     { name = "ipykernel" },
     { name = "nbconvert" },
@@ -1046,6 +1077,7 @@ provides-extras = ["pycba"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "beamz9000", extras = ["pycba"], specifier = ">=0.8.0" },
     { name = "black", specifier = ">=25.11.0" },
     { name = "ipykernel", specifier = ">=6.29.5" },
     { name = "nbconvert", specifier = ">=7.17.1" },
@@ -1950,7 +1982,7 @@ wheels = [
 
 [[package]]
 name = "pycba-tools"
-version = "0.1.0"
+version = "0.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "deepmerge" },
@@ -1958,9 +1990,9 @@ dependencies = [
     { name = "pycba" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/79/e0/a119860958e10eafadd5e27fa56e1ba668cd4309627f785ac32d514a1913/pycba_tools-0.1.0.tar.gz", hash = "sha256:e8673ee0d36341d2139fcce8d94c254df86138988845ba56a11dc70797e40d39", size = 28222, upload-time = "2026-11-10T05:09:09.116Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e8/f2/a31eca4aea19eb5450f0fce8e931d171f24d7b214c3da4bdc7ab4aaa61e0/pycba_tools-0.3.3.tar.gz", hash = "sha256:d84b7f4308a07090304e12fa308670dde5bd934663c7f5579985f266519433d8", size = 39822, upload-time = "2026-11-23T16:41:51.09Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/64/10/e8c547bf51e30ae3ad3e634cd90e161a6ae7eeb1fa3e0f37775f68fde428/pycba_tools-0.1.0-py3-none-any.whl", hash = "sha256:026f6ad97c27c9efe34592d76d983f98709edf3b0f1917503176417b3071a1a7", size = 27626, upload-time = "2026-11-10T05:09:07.83Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/a2/4c4f8b92a26110fbd5a2f5ffb31c535cd5e90fe54998ca5c10913a0ce958/pycba_tools-0.3.3-py3-none-any.whl", hash = "sha256:2456d427210916f5ad9bd6ccec80c6a6e35bdc1bd61a9432f034df13410feb64", size = 38601, upload-time = "2026-11-23T16:41:50.077Z" },
 ]
 
 [[package]]

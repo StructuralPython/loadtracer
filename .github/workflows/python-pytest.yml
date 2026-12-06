@@ -29,6 +29,7 @@ jobs:
         python -m pip install uv
         python -m uv pip install --system ".[pycba]"
         python -m uv pip install --system pytest
+        python -m uv pip install --system "beamz9000[pycba]>=0.8.0"
         python -m uv pip install --system black
     - name: Test with pytest
       run: |
