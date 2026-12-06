@@ -326,11 +326,12 @@ class LoadTracer(BaseModel, arbitrary_types_allowed=True):
         Run execute_analyses first. See loadtracer.beamz.member_to_beamz for
         'precision', 'length_unit', 'force_unit' and 'beam_options'.
 
-        To draw it with beamz9000:
+        To draw it with beamz9000 (0.8 or later):
 
             import beamz9000 as bz
-            beam = tracer.to_beamz("FB3.1", results=["forces", "reactions"])
-            bz.draw(bz.parse_scheme({"FB3.1": beam}), "FB3.1.svg")
+            bz.draw(tracer.to_beamz("FB3.1", results=["forces", "reactions"]), "FB3.1.svg")
+
+        bz.parse_beam(beam) gives the validated beamz9000 Beam.
         """
         from .beamz import member_to_beamz
 

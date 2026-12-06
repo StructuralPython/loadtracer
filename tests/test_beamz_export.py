@@ -124,10 +124,7 @@ def test_beamz9000_reproduces_loadtracer_reactions(units):
         if pm["element_attributes"]["orientation"] != "horizontal":
             continue
         kwargs = dict(length_unit=units[0], force_unit=units[1]) if units else {}
-        scheme = {tag: lt.to_beamz(tag, **kwargs)}
-        if units:
-            scheme["_environment"] = "structural"
-        beam = bz.parse_scheme(scheme)[tag]
+        beam = bz.parse_beam(lt.to_beamz(tag, **kwargs))  # Units: "structural" by default.
         if not beam.loads:
             continue
         result = analysis.analyze(beam, [])
@@ -158,7 +155,7 @@ def test_horizontal_reactions_match_the_frame_model():
         point=[point("W", 5.0, 2.0, dir="FX"), point("W", 3.0, 4.0)],
     )
     reactions = PyniteFrame(pm, None).get_reactions()
-    result = analysis.analyze(bz.parse_scheme({"B1": member_to_beamz(pm)})["B1"], [])
+    result = analysis.analyze(bz.parse_beam(member_to_beamz(pm)), [])
     pin = next(r for r in result.reactions if r.node == 0 and r.case == "W")
     # Under the top-to-bottom mirror, FX is unchanged and FY is reversed.
     assert pin.fx == pytest.approx(reactions[0]["FX"]["W"])

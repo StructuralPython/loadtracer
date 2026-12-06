@@ -63,11 +63,15 @@ from the members above, one load per load case, at its magnitude. Draw it as a
 free-body diagram, with its shear and moment if you like:
 
 ```python
-import beamz9000 as bz   # uv add "beamz9000[pycba]>=0.4"
+import beamz9000 as bz   # uv add "beamz9000[pycba]>=0.8"
 
 beam = lt.to_beamz("FB3.1", results=["forces", "reactions"], node_labels="auto")
-bz.draw(bz.parse_scheme({"FB3.1": beam}), "FB3.1.svg")
+bz.draw(beam, "FB3.1.svg")
 ```
+
+`bz.parse_beam(beam)` gives the validated beamz9000 `Beam`, e.g. to analyse it
+with `beamz9000.analysis.analyze`. Values written with units (`length_unit="ft",
+force_unit="kip"`) are read in forallpeople's "structural" environment.
 
 - The beam is the member's analysis model: the same length, nodes and supports
   (pin, roller or fixed), so beamz9000 finds the reactions in `lt.reactions`
