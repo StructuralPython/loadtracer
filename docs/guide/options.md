@@ -102,7 +102,7 @@ pip install "loadtracer[pycba] @ git+https://github.com/structuralpython/loadtra
 | Analysis | 3D frame finite elements | 2D continuous beam (in-plane bending) |
 | Load directions | All | Gravity (`Fy`/`FY` loads) and `Mz` moments. A member with a non-zero load in another direction fails with an `AnalysisError` |
 | Reactions | `FX` ... `MZ` | `FY` and `MZ`; the others are zero |
-| `models.json` | [pynite-tools](https://pypi.org/project/pynite-tools/) JSON | [pycba-tools](https://pypi.org/project/pycba-tools/) JSON (tagged `"backend": "pycba"`) |
+| `lt.models` (beams) | [pynite-tools](https://pypi.org/project/pynite-tools/) dict | [pycba-tools](https://pypi.org/project/pycba-tools/) dict (tagged `"backend": "pycba"`) |
 
 The tests run every papermodels test drawing with both backends and check that
 the reactions agree.
